@@ -1,161 +1,236 @@
-# HackerRank Orchestrate
+# ⚖️ ORCHESTRA — AI Evidence Courtroom
 
-Starter repository for the **HackerRank Orchestrate** 24-hour hackathon.
-
-Build a system that verifies visual evidence for damage claims across three object types: **cars**, **laptops**, and **packages**.
-
-Your system will receive claim conversations, one or more submitted images, user claim history, and minimum evidence requirements. It must decide whether the submitted images support the claim, contradict it, or do not provide enough information.
-
-Read [`problem_statement.md`](./problem_statement.md) for the full task spec, input/output schema, and allowed values.
+<p align="center">
+  <b>A Multi-Agent Intelligence System for Evidence Verification & Fraud Detection</b>
+  <br>
+  <i>When evidence is submitted, it doesn't get trusted. It gets cross-examined.</i>
+</p>
 
 ---
 
-## Contents
+## 🧠 Overview
 
-1. [Repository layout](#repository-layout)
-2. [What you need to build](#what-you-need-to-build)
-3. [Where your code goes](#where-your-code-goes)
-4. [Quickstart](#quickstart)
-5. [Evaluation](#evaluation)
-6. [Chat transcript logging](#chat-transcript-logging)
-7. [Submission](#submission)
-8. [Judge interview](#judge-interview)
+**Orchestra** is a multi-agent AI system developed as a solution for the **HackerRank Orchestra Hackathon**. It addresses the growing challenge of fraudulent claims supported by manipulated, AI-generated, or misleading images and videos.
+
+Instead of relying on a single AI model to make a judgment, Orchestra introduces a **hierarchical multi-agent architecture inspired by a courtroom**.
+
+Two specialized agents independently examine the submitted evidence from opposing perspectives — one investigates its validity, while the other challenges its authenticity. Their findings are then presented to a central decision-making agent, which evaluates both sides, weighs the evidence, and produces a final verdict.
+
+> **The system doesn't simply detect. It investigates, challenges, and decides.**
 
 ---
 
-## Repository layout
+## ⚖️ The AI Courtroom
+
+The architecture follows a courtroom-style reasoning process.
+
+| Agent | Role | Responsibility |
+|:---:|:---|:---|
+| 🟢 **Validity Agent** | The Prosecutor of Authenticity | Examines the evidence for indicators of legitimacy, consistency, and validity. |
+| 🔴 **Counter-Evidence Agent** | The Defense / Challenger | Actively challenges the evidence, searching for inconsistencies, manipulation, suspicious artifacts, or reasons the claim may be unreliable. |
+| ⚖️ **Judge Agent** | Central Decision Maker | Reviews both agents' findings, compares their reasoning, resolves conflicting conclusions, and determines the final assessment. |
+
+### How It Works
+
+```mermaid
+flowchart TD
+    A["📥 Submitted Evidence<br/>Image / Claim / Supporting Media"] --> B["🟢 Validity Agent<br/>Evidence Examination"]
+    A --> C["🔴 Counter-Evidence Agent<br/>Fraud & Inconsistency Analysis"]
+
+    B --> D["⚖️ Judge Agent<br/>Hierarchical Decision System"]
+    C --> D
+
+    D --> E["🔍 Cross-Analysis & Reasoning"]
+    E --> F["📊 Final Verdict<br/>Evidence Assessment"]
+```
+
+---
+
+## 🔬 System Architecture
+
+### 1. Independent Evidence Examination
+
+The submitted evidence is evaluated by two specialized agents.
+
+Each agent approaches the same evidence with a different analytical objective, reducing the dependence on a single perspective.
+
+- **Agent A — Validation:** Investigates whether the evidence supports the claim and whether the submitted media appears legitimate.
+- **Agent B — Adversarial Review:** Investigates whether the evidence could be fabricated, manipulated, AI-generated, misleading, or inconsistent with the claim.
+
+### 2. Agent-Level Reasoning
+
+Rather than simply returning a binary output, each agent generates its own assessment and reasoning.
+
+Their findings form two competing investigative reports:
 
 ```text
-.
-├── AGENTS.md                         # Rules for AI coding tools + transcript logging
-├── problem_statement.md              # Full task description and I/O schema
-├── README.md                         # You are here
-├── code/                             # Build your solution here
-│   ├── main.py                       # Suggested terminal entry point
-│   └── evaluation/
-│       └── main.py                   # Suggested evaluation entry point
-└── dataset/
-    ├── sample_claims.csv             # Inputs + expected outputs for development
-    ├── claims.csv                    # Inputs only; run your system on these rows
-    ├── user_history.csv              # Historical claim counts and risk context
-    ├── evidence_requirements.csv     # Minimum image evidence requirements
-    └── images/
-        ├── sample/                   # Images referenced by sample_claims.csv
-        └── test/                     # Images referenced by claims.csv
+                    SUBMITTED EVIDENCE
+                           │
+              ┌────────────┴────────────┐
+              ▼                         ▼
+       VALIDITY AGENT           COUNTER-AGENT
+       ───────────────           ─────────────
+       Supports the claim?       Challenges the claim?
+       Evidence consistent?      Signs of manipulation?
+       Appears legitimate?       Suspicious inconsistencies?
+              │                         │
+              └────────────┬────────────┘
+                           ▼
+                     JUDGE AGENT
+                           │
+                ┌──────────┴──────────┐
+                ▼                     ▼
+          Evidence Review      Conflict Resolution
+                └──────────┬──────────┘
+                           ▼
+                     FINAL VERDICT
 ```
 
+### 3. Hierarchical Decision-Making
+
+The central agent doesn't blindly accept either agent's conclusion.
+
+It reviews both reports, analyzes the supporting reasoning, identifies disagreements, and synthesizes the findings into a final assessment.
+
+This creates a **multi-layered decision pipeline** rather than a single-model prediction.
+
 ---
 
-## What you need to build
+## 🎯 Problem Statement
 
-A system that, for each row in `dataset/claims.csv`, produces one row in `output.csv`.
+In an increasingly AI-driven world, images and videos can be generated, edited, manipulated, or misrepresented with unprecedented ease.
 
-Input fields:
+This creates challenges for organizations that rely on visual evidence to validate claims, including:
 
-| Column | Meaning |
+- 📦 Product damage and refund claims
+- 🏢 Insurance claims
+- 🚚 Delivery disputes
+- 🛍️ E-commerce fraud
+- 📸 Fake or manipulated photographic evidence
+- 🤖 AI-generated media presented as real
+- 🔍 Misleading visual evidence submitted to organizations
+
+Traditional verification systems may struggle when evidence is ambiguous, manipulated, or deliberately designed to deceive.
+
+**Orchestra approaches this problem through multi-agent deliberation.**
+
+---
+
+## 💡 Why Multi-Agent AI?
+
+A single AI system can make mistakes, overlook inconsistencies, or become overly confident in an incorrect interpretation.
+
+Orchestra introduces opposing analytical perspectives.
+
+| Traditional Approach | Orchestra |
 |---|---|
-| `user_id` | User submitting the claim; use this to look up `dataset/user_history.csv` |
-| `image_paths` | One or more submitted image paths, separated by semicolons |
-| `user_claim` | Chat transcript describing the issue |
-| `claim_object` | `car`, `laptop`, or `package` |
+| Single-model judgment | Multi-agent examination |
+| One interpretation | Competing interpretations |
+| Limited challenge to its own conclusion | Explicit adversarial review |
+| Direct prediction | Hierarchical reasoning |
+| Single point of analytical failure | Cross-agent evaluation |
 
-Required output fields:
-
-| Column | Meaning |
-|---|---|
-| `evidence_standard_met` | Whether the image set is sufficient to evaluate the claim |
-| `evidence_standard_met_reason` | Short reason for the evidence decision |
-| `risk_flags` | Semicolon-separated risk flags, or `none` |
-| `issue_type` | Visible issue type |
-| `object_part` | Relevant object part |
-| `claim_status` | `supported`, `contradicted`, or `not_enough_information` |
-| `claim_status_justification` | Concise explanation grounded in the image evidence |
-| `supporting_image_ids` | Image IDs supporting the decision, or `none` |
-| `valid_image` | Whether the image set is usable for automated review |
-| `severity` | `none`, `low`, `medium`, `high`, or `unknown` |
-
-Hard requirements:
-
-- Must read the provided CSV files and local images.
-- Must produce `output.csv` with the exact schema in `problem_statement.md`.
-- Must include an evaluation workflow
-- Must avoid hardcoded test labels or file-specific answers.
-
-Beyond that you are free to bring your own approach: VLMs, LLMs, structured prompting, rule layers, batching, caching, evaluation pipelines, model comparison, or anything else.
+The goal is to make the decision-making process more deliberate, analytical, and robust.
 
 ---
 
-## Where your code goes
+## 🏗️ Architecture Philosophy
 
-All of your work belongs in [`code/`](./code/). The repo ships with empty starter files that you can grow into your full solution.
+### Multi-Agent Hierarchy
 
-Suggested conventions:
+Orchestra follows a structured agent hierarchy:
 
-- Put your main runnable solution in `code/main.py`, or document your own entry point clearly.
-- Put evaluation code under `code/evaluation/` or an `evaluation/` folder included in your final `code.zip`.
-- Write final predictions to `output.csv`.
+**Evidence → Specialized Agents → Analytical Reports → Central Judge → Final Decision**
+
+The agents are not simply multiple copies of the same model. They serve different reasoning roles within a coordinated system.
+
+### Adversarial Reasoning
+
+The system introduces a form of internal debate where conclusions must withstand scrutiny from another agent.
+
+Instead of asking:
+
+> *"Is this evidence genuine?"*
+
+The system asks:
+
+> *"What supports its validity, what challenges it, and what conclusion survives the examination?"*
 
 ---
 
-## Quickstart
+## 🚀 Core Features
 
-Clone this repository:
+- 🤖 **Multi-Agent AI Architecture**
+- ⚖️ **Courtroom-Inspired Reasoning Framework**
+- 🔄 **Independent Evidence Analysis**
+- 🥊 **Adversarial Agent Evaluation**
+- 🧠 **Hierarchical Agent Coordination**
+- 🔍 **Claim & Evidence Examination**
+- 📊 **Centralized Verdict Synthesis**
+- 🛡️ **Fraud-Aware Decision Support**
 
-```bash
-git clone git@github.com:interviewstreet/hackerrank-orchestrate-june26.git
-cd hackerrank-orchestrate-june26
+---
+
+## 🧩 Tech Stack
+
+> Update this section according to the exact libraries and models used in your implementation.
+
+- **Language:** Python
+- **AI / LLMs:** [Add model/provider]
+- **Agent Architecture:** Multi-Agent Hierarchical System
+- **Evidence Analysis:** [Add computer vision / image analysis stack]
+- **Interface:** [Add framework, if applicable]
+
+---
+
+## 📁 Project Structure
+
+```text
+Orchestra/
+│
+├── agents/
+│   ├── validity_agent/
+│   ├── counter_agent/
+│   └── judge_agent/
+│
+├── evidence/
+│   └── submitted_media/
+│
+├── analysis/
+│   └── agent_reports/
+│
+├── core/
+│   └── orchestration/
+│
+├── models/
+│
+├── app.py
+├── requirements.txt
+└── README.md
 ```
 
-You are free to use any language or runtime. Python, JavaScript, and TypeScript are all reasonable choices.
+*The directory structure above represents the conceptual architecture and can be adapted to match the actual implementation.*
 
 ---
 
-## Evaluation
+## 🔮 Vision
 
-The evaluation report should include:
+Orchestra explores a shift from **AI as a predictor** to **AI as an investigator**.
 
-- metrics on `dataset/sample_claims.csv`
-- at least two strategies, prompts, or model configurations compared
-- the final strategy used for `output.csv`
-- operational analysis covering model calls, token usage, image usage, approximate cost, runtime, and TPM/RPM considerations
+By introducing specialized agents, opposing reasoning perspectives, and centralized deliberation, the system aims to make evidence-based decisions less dependent on a single model's interpretation.
 
----
-
-## Chat transcript logging
-
-This repo ships with an `AGENTS.md` that modern AI coding tools may read. It instructs the tool to append conversation turns to a shared log file:
-
-| Platform | Path |
-|---|---|
-| macOS / Linux | `$HOME/hackerrank_orchestrate/log.txt` |
-| Windows | `%USERPROFILE%\hackerrank_orchestrate\log.txt` |
-
-You will upload this log as your chat transcript at submission time. The chat transcript means your conversation with the AI coding tool you used to build the system. It is not the runtime logs, reasoning trace, or conversation history produced by the claim-verification agent you are building.
-
-If you use multiple AI tools, include the relevant conversation logs from all of them in the same transcript file. Separate each tool's section with a clear divider and label it with the tool name.
-
-Never paste secrets into the chat. If secrets are needed, use environment variables.
+The larger vision is to build AI systems that don't merely answer questions about evidence — but examine it, question it, challenge it, and justify their conclusions.
 
 ---
 
-## Submission
+## 👩‍💻 Developed For
 
-Submit the following files as instructed by HackerRank:
+**HackerRank Orchestra Hackathon**
 
-1. **Code zip**: zip your runnable solution, README, prompts/configs, and evaluation folder. Exclude virtualenvs, `node_modules`, build artifacts, and unnecessary generated files.
-2. **Predictions CSV**: your final `output.csv` for all rows in `dataset/claims.csv`.
-3. **Chat transcript**: the `log.txt` from the path in [Chat transcript logging](#chat-transcript-logging).
-
-Before submitting, confirm:
-
-- `output.csv` has one row per row in `dataset/claims.csv`.
-- `output.csv` has the exact required columns in the exact required order.
-- Your evaluation files are included in `code.zip`.
+A multi-agent AI solution exploring evidence validation, fraud detection, adversarial reasoning, and hierarchical decision-making.
 
 ---
 
-## Judge interview
-
-After submission, the AI Judge may ask about your approach, implementation decisions, model usage, evaluation strategy, and how you used AI while building the solution.
-
-Be prepared to explain your solution in detail.
+<p align="center">
+  <b>⚖️ Don't trust the evidence blindly. Put it on trial.</b>
+</p>
